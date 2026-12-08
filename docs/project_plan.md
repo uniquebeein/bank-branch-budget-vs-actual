@@ -65,10 +65,10 @@ Approximate size: 12 branches × 7 lines × 12 months ≈ 1,000 actual rows, 84 
 
 ## Stages
 
-### Stage 1 — synthetic data
+### Stage 1 — synthetic data ✅
 * Python generator (reproducible with a seed) → `data/actuals.csv`, `data/budget.csv`,
   `data/branches.csv`.
-* Data dictionary.
+* [Data dictionary](data_dictionary.md).
 * Deliverables: `scripts/generate_data.py`, `data/*.csv`, `docs/data_dictionary.md`.
 
 ### Stage 2 — Power Query and calculations

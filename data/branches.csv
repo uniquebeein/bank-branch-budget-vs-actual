@@ -1,0 +1,13 @@
+branch_id,branch_name,region,branch_type
+BR01,Praha,Prague,flagship
+BR02,Brno,South Moravian,flagship
+BR03,Ostrava,Moravian-Silesian,standard
+BR04,Plzeň,Plzeň,standard
+BR05,Liberec,Liberec,standard
+BR06,Olomouc,Olomouc,standard
+BR07,České Budějovice,South Bohemian,standard
+BR08,Hradec Králové,Hradec Králové,standard
+BR09,Jihlava,Vysočina,small
+BR10,Pardubice,Pardubice,small
+BR11,Zlín,Zlín,small
+BR12,Karlovy Vary,Karlovy Vary,small

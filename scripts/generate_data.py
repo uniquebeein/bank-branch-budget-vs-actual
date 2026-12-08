@@ -125,7 +125,7 @@ def build_actuals(
 
 def write_branches(path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["branch_id", "branch_name", "region", "branch_type"])
         writer.writerows(BRANCHES)
 
@@ -133,7 +133,7 @@ def write_branches(path: Path) -> None:
 def write_budget(path: Path, budget: dict[tuple[str, str, int], int]) -> None:
     """Wide layout: one row per branch and line item, one column per month."""
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["branch_id", "line_item"] + [month_key(m) for m in MONTHS])
         for branch_id, *_ in BRANCHES:
             for item in LINE_ITEMS:
@@ -150,7 +150,7 @@ def czech_number(value: float) -> str:
 def write_actuals(path: Path, actuals: dict[tuple[str, str, int], float]) -> None:
     """Long layout, Czech export conventions; the date is the last day of the month."""
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter=";")
+        writer = csv.writer(f, delimiter=";", lineterminator="\n")
         writer.writerow(["branch_id", "line_item", "period_end", "amount_czk"])
         for month in MONTHS:
             last_day = calendar.monthrange(YEAR, month)[1]

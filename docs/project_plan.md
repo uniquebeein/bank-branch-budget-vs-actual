@@ -73,7 +73,7 @@ Approximate size: 12 branches × 7 lines × 12 months ≈ 1,000 actual rows, 84 
 
 ### Stage 2 — Power Query and calculations ✅
 * Power Query: import the three CSV files (Czech locale for actuals), **unpivot** the budget,
-  **merge** branch attributes, **append / merge** actuals and budget into one fact table
+  **merge** branch attributes, **merge** actuals and budget into one fact table
   (branch × line item × month × budget × actual). The data folder is a parameter, so the
   workbook can be refreshed on another computer.
 * Calculated columns: variance, variance %, favourable / unfavourable flag (`XLOOKUP` on the
@@ -82,13 +82,15 @@ Approximate size: 12 branches × 7 lines × 12 months ≈ 1,000 actual rows, 84 
 * PivotTables: P&L by month, by branch, by line item; YTD.
 * Deliverables: `excel/bank_budget_vs_actual.xlsx` (data, checks and analysis sheets).
 
-### Stage 3 — dashboard and README
+### Stage 3 — dashboard and README ✅
 * One dashboard sheet:
-  * KPI cards — income, expenses, profit, variance vs budget (YTD);
-  * budget vs actual by month (chart);
-  * branch table with variance and green / red conditional formatting;
-  * top variances by line item;
-  * slicers: region, branch, month.
+  * KPI cards — income, expenses, profit, profit vs budget (`GETPIVOTDATA`, coloured number
+    formats);
+  * profit by month, budget vs actual (PivotChart);
+  * cumulative profit vs budget, YTD (PivotChart on a Running Total In field);
+  * heatmap: profit impact by branch × line item, sorted by total, 3-colour scale;
+  * slicers: branch type, branch, month — connected to every PivotTable. Region was dropped:
+    each of the 12 branches is in its own region, so it would duplicate the branch slicer.
 * Findings: the hidden stories, written up in the README.
 * Screenshots of the dashboard in `assets/` (GitHub cannot preview `.xlsx`), final README.
 * Deliverables: finished workbook, `assets/*.png`, README with findings.
@@ -97,9 +99,9 @@ Approximate size: 12 branches × 7 lines × 12 months ≈ 1,000 actual rows, 84 
 
 | Skill | Where |
 |---|---|
-| Power Query | CSV import with locale, unpivot, merge, append, parameterised source folder |
-| PivotTables | P&L by month / branch / line item, YTD |
-| XLOOKUP, dynamic arrays | favourable flag, KPI cards, top-variance list (`SORTBY`, `FILTER`) |
-| Conditional formatting | favourable / unfavourable colours, variance thresholds |
-| Dashboard with slicers | one-page dashboard driven by region / branch / month slicers |
+| Power Query | CSV import with locale, unpivot, merge, source folder as a query |
+| PivotTables, PivotCharts | P&L by month / branch / line item, YTD, charts on the dashboard |
+| XLOOKUP, GETPIVOTDATA, dynamic arrays | line type and favourable flag, KPI cards, checks (`UNIQUE`) |
+| Conditional formatting | colour-scale heatmap, OK / CHECK flags, colour in custom number formats |
+| Dashboard with slicers | one-page dashboard driven by branch type / branch / month slicers |
 | Power Pivot / DAX | not used — not available in Excel for Mac |

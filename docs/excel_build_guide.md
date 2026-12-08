@@ -7,10 +7,11 @@ PivotTable field.
 
 | Sheet | Content |
 |---|---|
+| `Dashboard` | KPI cards, two PivotCharts, heatmap, three slicers |
 | `Data` | `BudgetVsActual` — the fact table loaded by Power Query + calculated columns |
 | `Lists` | `tblLineItems` — line item → income / expense |
 | `Checks` | data checks: row counts, blanks, totals against the source files |
-| `Analysis` | PivotTables: profit by month with YTD, by branch, branch × line item |
+| `Analysis` | PivotTables: profit by month with YTD, by branch, KPI block, chart sources |
 
 ## 1. Power Query
 
@@ -105,7 +106,8 @@ The sheet is a plain range with columns `Check`, `Expected`, `Actual`, `Result`;
 
 ## 4. PivotTables
 
-Sheet `Analysis` (at A3, H3 and A22), all three built on `BudgetVsActual`. Values: number format with thousands
+Sheet `Analysis` (at A3 and H3; the third was later moved to the dashboard as the heatmap),
+all built on `BudgetVsActual`. Values: number format with thousands
 separator, no decimals.
 
 | PivotTable | Rows | Columns | Values | Check value |
@@ -113,3 +115,72 @@ separator, no decimals.
 | **Profit by month** | `month` (grouped by months) | — | `budget_pl`, `actual_pl`, `profit_impact`, `profit_impact` again shown as **Running Total In → month** (= YTD) | YTD after June −921,002; after December +6,253,423 |
 | **Profit by branch** | `branch_name`, sorted by `profit_impact` ascending | — | `budget_pl`, `actual_pl`, `profit_impact` | Ostrava −419,560 and Liberec −149,699: the only branches below plan |
 | **Branch × line item** | `branch_name` | `line_item` | `profit_impact`, colour scale red → white → green | Ostrava × fee income −1,043,636 and Liberec × IT −1,218,670 are the reddest cells |
+
+## 5. Dashboard
+
+Sheet `Dashboard`, gridlines and headings off, zoom 85 %. All PivotTables are built on the same
+table, so they share **one pivot cache**: that is what lets one slicer filter all of them.
+
+```text
+ slicers        │  title
+ Branch type    │  [Income] [Expenses] [Profit] [Profit vs budget]      ← KPI cards
+ Branch         │  Profit by month: budget vs actual │ Profit vs budget, cumulative (YTD)
+ Month          │  Heatmap: profit impact, branch × line item
+```
+
+### KPI cards
+
+A small PivotTable `ptKPI` on `Analysis` (N3): rows `line_type`, values `budget_czk` and
+`actual_czk` renamed **Budget** and **Actual**. Next to it, a block that reads it with
+`GETPIVOTDATA`, so it follows the slicers:
+
+| Row | Budget | Actual | Variance | Variance % |
+|---|---|---|---|---|
+| Income | `=GETPIVOTDATA("Budget",$N$3,"line_type","income")` | `=GETPIVOTDATA("Actual",$N$3,"line_type","income")` | `=P11-O11` | `=Q11/O11` |
+| Expenses | same with `"expense"` | same with `"expense"` | `=P12-O12` | `=Q12/O12` |
+| Profit | `=O11-O12` | `=P11-P12` | `=P13-O13` | `=Q13/O13` |
+
+Each card is two merged cells, four rows: label, big number, budget, variance.
+
+| Card | Big number | Second line | Third line |
+|---|---|---|---|
+| Income | `=Analysis!P11` | `="Budget "&TEXT(Analysis!O11,"#,##0.0,,")&" M"` | `=Analysis!R11` |
+| Expenses | `=Analysis!P12` | same with `O12` | `=Analysis!R12` |
+| Profit | `=Analysis!P13` | same with `O13` | `=Analysis!R13` |
+| Profit vs budget | `=Analysis!Q13` | text | `=IF(Analysis!R13>=0,"above budget","below budget")` |
+
+The colours come from **custom number formats** (Format Cells → Number → Custom), no
+conditional formatting needed:
+
+| Format | Used for |
+|---|---|
+| `#,##0.0,," M"` | big numbers: 192045423 → `192.0 M` (each `,` at the end divides by 1,000) |
+| `[Color10]+0.0%" vs budget";[Red]-0.0%" vs budget"` | income and profit variance: + green, − red |
+| `[Red]+0.0%" vs budget";[Color10]-0.0%" vs budget"` | expense variance: reversed, spending more is bad |
+| `[Color10]+#,##0.0,," M";[Red]-#,##0.0,," M"` | profit vs budget card |
+
+### Charts
+
+PivotTables `ptChartMonth` (N17) and `ptChartYTD` (R17) on `Analysis`, each with a
+**PivotChart** (PivotTable Analyze → PivotChart), moved to the dashboard
+(Chart Design → Move Chart → Object in `Dashboard`).
+
+| Chart | PivotTable | Type | Formatting |
+|---|---|---|---|
+| Profit by month: budget vs actual | rows `month`; values `budget_pl` (Budget), `actual_pl` (Actual) | clustered column | budget grey, actual blue `#2a78d6`, field buttons hidden |
+| Profit vs budget, cumulative (YTD) | rows `month`; value `profit_impact` shown as **Running Total In → month** | line | axis in `M`, labels at the bottom so they stay readable when the line goes below zero |
+
+### Heatmap
+
+PivotTable `ptHeatmap` (Dashboard E27): rows `branch_name`, columns `line_item`, values
+`profit_impact`, number format `#,##0,"k";-#,##0,"k";0` (thousand CZK). Rows sorted by
+`profit_impact` ascending, so the worst branches are on top. **Conditional Formatting → Color
+Scales** red – white – green. In PivotTable Options, *Autofit column widths on update* is off so
+the layout does not jump when a slicer changes.
+
+### Slicers
+
+PivotTable Analyze → **Insert Slicer** → `branch_type`, `branch_name`, `month`. Then for each
+slicer: right-click → **Report Connections** → tick all six PivotTables. Check: pick Ostrava in
+the Branch slicer, the cards show income 34.7 M and profit −0.4 M vs budget, and the reddest
+heatmap cell is fee income −1,044k.

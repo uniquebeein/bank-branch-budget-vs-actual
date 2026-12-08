@@ -71,7 +71,7 @@ Approximate size: 12 branches × 7 lines × 12 months ≈ 1,000 actual rows, 84 
 * [Data dictionary](data_dictionary.md).
 * Deliverables: `scripts/generate_data.py`, `data/*.csv`, `docs/data_dictionary.md`.
 
-### Stage 2 — Power Query and calculations
+### Stage 2 — Power Query and calculations ✅
 * Power Query: import the three CSV files (Czech locale for actuals), **unpivot** the budget,
   **merge** branch attributes, **append / merge** actuals and budget into one fact table
   (branch × line item × month × budget × actual). The data folder is a parameter, so the

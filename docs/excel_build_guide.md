@@ -105,11 +105,11 @@ The sheet is a plain range with columns `Check`, `Expected`, `Actual`, `Result`;
 
 ## 4. PivotTables
 
-Sheet `Analysis`, all three built on `BudgetVsActual`. Values: number format with thousands
+Sheet `Analysis` (at A3, H3 and A22), all three built on `BudgetVsActual`. Values: number format with thousands
 separator, no decimals.
 
 | PivotTable | Rows | Columns | Values | Check value |
 |---|---|---|---|---:|
 | **Profit by month** | `month` (grouped by months) | — | `budget_pl`, `actual_pl`, `profit_impact`, `profit_impact` again shown as **Running Total In → month** (= YTD) | YTD after June −921,002; after December +6,253,423 |
 | **Profit by branch** | `branch_name`, sorted by `profit_impact` ascending | — | `budget_pl`, `actual_pl`, `profit_impact` | Ostrava −419,560 and Liberec −149,699: the only branches below plan |
-| **Branch × line item** | `branch_name` | `line_item` | `profit_impact`, colour scale red → white → green | Ostrava × fee income and Liberec × IT stand out |
+| **Branch × line item** | `branch_name` | `line_item` | `profit_impact`, colour scale red → white → green | Ostrava × fee income −1,043,636 and Liberec × IT −1,218,670 are the reddest cells |
